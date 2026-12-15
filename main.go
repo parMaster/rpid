@@ -460,7 +460,7 @@ func (w *Worker) loadModules() (names []string) {
 	}
 
 	if w.config.Modules.HTU21.Enabled {
-		modhtu21, err := LoadHtu21Reporter(w.config.Modules.HTU21, w.i2cBus)
+		modhtu21, err := LoadHtu21Reporter(w.config.Modules.HTU21, w.i2cBus, w.store)
 		if err != nil {
 			log.Printf("%e", err)
 		} else {

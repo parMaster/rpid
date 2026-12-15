@@ -35,7 +35,7 @@ func LoadBmp280Reporter(cfg config.BMP280, i2cBus i2c.BusCloser, store storage.S
 
 	data := map[string][]ShortFloat{
 		"pressure": {}, // atmospheric pressure from BMP280 in hPa
-		"temp":     {}, // temperature from BMP280 in mC
+		"temp":     {}, // temperature from BMP280 in °C
 	}
 
 	bmp280Device, err := bmxx80.NewI2C(i2cBus, cfg.Bmp280Addr, &bmxx80.DefaultOpts)
@@ -58,20 +58,29 @@ func (r *Bmp280Reporter) Collect(ctx context.Context) error {
 	if err := r.bmp280Device.Sense(&r.bmp280Data); err != nil {
 		return err
 	}
-	pressurePa := ShortFloat(r.bmp280Data.Pressure / physic.Pascal)
-	tempMilliC := ShortFloat(r.bmp280Data.Temperature-physic.ZeroCelsius) / 1000000000
+	log.Printf("[DEBUG] BMP280: %8s | %s hPa \n", r.bmp280Data.Temperature, ShortFloat(r.bmp280Data.Pressure/physic.Pascal)/100)
+	return r.record(ctx, r.bmp280Data)
+}
+
+// record keeps one reading in memory and writes it to the store, if there is one
+func (r *Bmp280Reporter) record(ctx context.Context, env physic.Env) error {
+	pressureHPa := ShortFloat(env.Pressure/physic.Pascal) / 100
+	tempC := ShortFloat(env.Temperature-physic.ZeroCelsius) / 1000000000
 
 	r.mx.Lock()
-	r.data["pressure"] = append(r.data["pressure"], pressurePa/100)
-	r.data["temp"] = append(r.data["temp"], tempMilliC)
+	r.data["pressure"] = append(r.data["pressure"], pressureHPa)
+	r.data["temp"] = append(r.data["temp"], tempC)
 	r.mx.Unlock()
 
-	log.Printf("[DEBUG] BMP280: %8s | %s hPa \n", r.bmp280Data.Temperature, pressurePa)
-
-	if r.store != nil {
-		err := r.store.Write(ctx, model.Data{Module: r.Name(), Topic: "pressure", Value: fmt.Sprint(pressurePa / 100)})
-		if err != nil {
-			return fmt.Errorf("[ERROR] Bmp280Reporter: failed to write to storage: %v", err)
+	if r.store == nil {
+		return nil
+	}
+	for _, d := range []model.Data{
+		{Module: r.Name(), Topic: "pressure", Value: pressureHPa.String()},
+		{Module: r.Name(), Topic: "temp", Value: tempC.String()},
+	} {
+		if err := r.store.Write(ctx, d); err != nil {
+			return fmt.Errorf("[ERROR] Bmp280Reporter: failed to write to storage: %w", err)
 		}
 	}
 	return nil

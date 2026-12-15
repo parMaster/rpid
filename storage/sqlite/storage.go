@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	_ "github.com/mattn/go-sqlite3"
 	"github.com/parMaster/rpid/storage/model"
+	_ "modernc.org/sqlite"
 )
 
 type SQLiteStorage struct {
@@ -17,7 +17,7 @@ type SQLiteStorage struct {
 }
 
 func NewStorage(ctx context.Context, path string) (*SQLiteStorage, error) {
-	sqliteDatabase, err := sql.Open("sqlite3", path)
+	sqliteDatabase, err := sql.Open("sqlite", path)
 	if err != nil {
 		return nil, err
 	}

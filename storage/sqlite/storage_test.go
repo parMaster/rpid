@@ -139,12 +139,12 @@ func Test_SqliteStorage_readOnly(t *testing.T) {
 
 	err = store.Write(ctx, model.Data{Module: "testModule", Topic: "testTopic", Value: "testValue"})
 	assert.Error(t, err)
-	assert.Equal(t, "attempt to write a readonly database", err.Error())
+	assert.ErrorContains(t, err, "attempt to write a readonly database")
 
 	s, err := NewStorage(ctx, "file:test_notcreated.db?mode=ro")
 	assert.NotNil(t, s)
 	assert.NoError(t, err)
 	err = s.Write(ctx, model.Data{Module: "testModule", Topic: "testTopic", Value: "testValue"})
 	assert.Error(t, err)
-	assert.Equal(t, "unable to open database file: no such file or directory", err.Error())
+	assert.ErrorContains(t, err, "unable to open database file")
 }
