@@ -22,8 +22,6 @@ github.com/ncruces/go-strftime v1.1.0 h1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL
 github.com/ncruces/go-strftime v1.1.0/go.mod h1:yVaq7iwCN09vHRrKBrrflXT0M9tTMG2KmZ9Fj7xeG/g=
 github.com/parMaster/htu21 v0.0.0-20230330234619-e4f804bbad91 h1:aYy+eftEXc4TSRppeYxFqa0uCfeDXnO16iDjZ9lMK+U=
 github.com/parMaster/htu21 v0.0.0-20230330234619-e4f804bbad91/go.mod h1:j6Sc5brwkWz9kSTjsoak9gM8cyVWHkA5mz5tbWVlOC0=
-github.com/parMaster/mcache v1.0.0 h1:I9dOpkAI5JvBzwMnUgc8VDD4vKmbArvOnviRakUMl14=
-github.com/parMaster/mcache v1.0.0/go.mod h1:IHmVlGB2VV4WCcWgImPynd7sqmSLc6wI+YgCYCun5TA=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=

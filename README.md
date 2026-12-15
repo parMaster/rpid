@@ -16,7 +16,7 @@ Raspberry Pi temperature (fan) control systemd service. [Frontend with nice char
 # Real life usage example
 Latest revision is running on a Raspberry Pi 4 4Gb with a 50mm 12v fan installed on top, connected to 5v power through a npn-transistor. 
 - [/charts](https://pi4.cdns.com.ua/charts) endpoint displaying data since system startup
-- [/view](https://pi4.cdns.com.ua/view) endpoint displaying some of the data that was collected to the database since the feature was developed in version v0.2.0
+- [/metrics](https://pi4.cdns.com.ua/metrics) endpoint with the last readings, for Prometheus; long-term charts live in Grafana
 - [/status](https://pi4.cdns.com.ua/status) endpoint for monitoring software
 
 ## Stored data

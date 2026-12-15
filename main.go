@@ -17,7 +17,6 @@ import (
 	"github.com/go-pkgz/lgr"
 	"github.com/go-pkgz/rest"
 	"github.com/go-pkgz/routegroup"
-	"github.com/parMaster/mcache"
 	"github.com/parMaster/rpid/config"
 	"github.com/parMaster/rpid/storage"
 	"github.com/parMaster/rpid/storage/model"
@@ -40,8 +39,6 @@ type Worker struct {
 	modules Modules
 	mx      sync.Mutex
 	store   storage.Storer
-	cache   mcache.Cacher[map[string]map[string]string]
-	ctx     context.Context
 	metrics *MetricsStore // wraps store; nil without storage
 }
 
@@ -55,7 +52,6 @@ func NewWorker(config *config.Parameters) *Worker {
 	w := &Worker{
 		config: *config,
 		data:   data,
-		cache:  mcache.NewCache[map[string]map[string]string](),
 	}
 
 	return w
@@ -63,7 +59,6 @@ func NewWorker(config *config.Parameters) *Worker {
 
 func (w *Worker) Run(ctx context.Context) error {
 	var err error
-	w.ctx = ctx
 
 	if err = storage.Load(ctx, w.config.Storage, &w.store); w.config.Storage.Type != "" && err != nil {
 		log.Printf("[ERROR] failed to load storage: %v", err)
@@ -287,43 +282,6 @@ func (w *Worker) router() http.Handler {
 		rw.Header().Set("Content-Type", "application/javascript")
 		w.responseWithFile("web/plotly.min.js", rw)
 	})
-	router.HandleFunc("GET /view", func(rw http.ResponseWriter, r *http.Request) {
-		w.responseWithFile("web/view.html", rw)
-	})
-
-	router.HandleFunc("GET /viewData/{module}", func(rw http.ResponseWriter, r *http.Request) {
-		if w.store == nil {
-			rw.WriteHeader(http.StatusServiceUnavailable)
-			return
-		}
-		module := r.PathValue("module")
-		if module == "" {
-			rw.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-		rw.Header().Set("Access-Control-Allow-Origin", "*")
-
-		if !w.modules.Loaded(module) {
-			rw.WriteHeader(http.StatusNotImplemented)
-			return
-		}
-
-		rw.Header().Set("Content-Type", "application/json")
-
-		out, err := w.cache.Get(module)
-		if err != nil {
-			out, err = w.store.View(w.ctx, module)
-			if err != nil {
-				log.Printf("[ERROR] Failed to get view: %v", err)
-				rw.WriteHeader(http.StatusInternalServerError)
-				return
-			}
-			w.cache.Set(module, out, time.Duration(60*time.Second)) // cache for 1 minute
-		}
-		json.NewEncoder(rw).Encode(out)
-	})
-
 	return router
 }
 

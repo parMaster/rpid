@@ -7,7 +7,6 @@ require (
 	github.com/go-pkgz/rest v1.20.4
 	github.com/go-pkgz/routegroup v1.5.3
 	github.com/parMaster/htu21 v0.0.0-20230330234619-e4f804bbad91
-	github.com/parMaster/mcache v1.0.0
 	github.com/stretchr/testify v1.11.1
 	github.com/umputun/go-flags v1.5.1
 	gopkg.in/yaml.v3 v3.0.1

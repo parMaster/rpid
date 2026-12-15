@@ -72,49 +72,6 @@ func (s *SQLiteStorage) Read(ctx context.Context, module string) (data []model.D
 	return
 }
 
-// View returns a map of topics and their values for the given module
-// The map is sorted by DateTime and structured as follows:
-// map[Topic]map[DateTime]Value
-func (s *SQLiteStorage) View(ctx context.Context, module string) (data map[string]map[string]string, err error) {
-
-	data = make(map[string]map[string]string)
-
-	// select distinct topics from module
-	q := fmt.Sprintf("SELECT DISTINCT Topic FROM `%s`", module)
-	rows, err := s.DB.QueryContext(ctx, q)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var topic string
-		err = rows.Scan(&topic)
-		if err != nil {
-			return nil, err
-		}
-		data[topic] = make(map[string]string)
-	}
-
-	// select all records from module and fill the map
-	q = fmt.Sprintf("SELECT * FROM `%s` ORDER BY DateTime", module)
-	rows, err = s.DB.QueryContext(ctx, q)
-	if err != nil {
-		return nil, err
-	}
-
-	for rows.Next() {
-		d := model.Data{Module: module}
-		err = rows.Scan(&d.DateTime, &d.Topic, &d.Value)
-		if err != nil {
-			return nil, err
-		}
-		data[d.Topic][d.DateTime] = d.Value
-	}
-
-	return
-}
-
 // Check if the table exists, create if not. Cache the result in the map
 func (s *SQLiteStorage) moduleActive(ctx context.Context, module string) (bool, error) {
 
