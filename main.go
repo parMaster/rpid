@@ -42,6 +42,7 @@ type Worker struct {
 	store   storage.Storer
 	cache   mcache.Cacher[map[string]map[string]string]
 	ctx     context.Context
+	metrics *MetricsStore // wraps store; nil without storage
 }
 
 func NewWorker(config *config.Parameters) *Worker {
@@ -66,6 +67,10 @@ func (w *Worker) Run(ctx context.Context) error {
 
 	if err = storage.Load(ctx, w.config.Storage, &w.store); w.config.Storage.Type != "" && err != nil {
 		log.Printf("[ERROR] failed to load storage: %v", err)
+	}
+	if w.store != nil {
+		w.metrics = NewMetricsStore(w.store)
+		w.store = w.metrics
 	}
 
 	// load peripheral drivers
@@ -251,6 +256,17 @@ func (w *Worker) router() http.Handler {
 
 		rw.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(rw).Encode(resp)
+	})
+
+	router.HandleFunc("GET /metrics", func(rw http.ResponseWriter, r *http.Request) {
+		if w.metrics == nil {
+			rw.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		rw.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+		if err := w.metrics.WriteMetrics(rw); err != nil {
+			log.Printf("[WARN] /metrics: %v", err)
+		}
 	})
 
 	router.HandleFunc("GET /fullData", func(rw http.ResponseWriter, r *http.Request) {

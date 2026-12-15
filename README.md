@@ -32,6 +32,17 @@ Every minute each enabled module writes its readings to SQLite, one table per mo
 | `htu21` | `humidity` | % rH |
 | `htu21` | `temp` | °C |
 
+`GET /metrics` serves the last stored reading of each topic in the Prometheus text format, so Prometheus can scrape rpid. It answers 503 when storage is off.
+
+| Metric | Labels | From |
+|---|---|---|
+| `rpid_cpu_temp_celsius` | – | `main` / `temp` (÷ 1000) |
+| `rpid_fan_rpm` | – | `main` / `rpm` |
+| `rpid_load_average_5m` | – | `system` / `la5m` |
+| `rpid_pressure_hpa` | `sensor="bmp280"` | `bmp280` / `pressure` |
+| `rpid_temperature_celsius` | `sensor="bmp280"`, `sensor="htu21"` | `bmp280` / `temp`, `htu21` / `temp` |
+| `rpid_humidity_percent` | `sensor="htu21"` | `htu21` / `humidity` |
+
 The SQLite driver is the pure-Go [modernc.org/sqlite](https://gitlab.com/cznic/sqlite), so a Pi binary cross-compiles without cgo: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build`. Set WAL mode in the storage path with `_pragma=journal_mode(WAL)`, for example `file:/etc/rpid/data.db?mode=rwc&_pragma=journal_mode(WAL)`.
 
 _It could be down if there is a blackout caused by another russian missile strike on Ukraine power grid._
