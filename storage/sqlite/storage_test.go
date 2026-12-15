@@ -3,11 +3,13 @@ package sqlite
 import (
 	"context"
 	"log"
+	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/parMaster/rpid/storage/model"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_SqliteStorage(t *testing.T) {
@@ -85,11 +87,15 @@ func Test_SqliteStorage_readOnly(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	var err error
-	store, err := NewStorage(ctx, "file:test_view.db?mode=ro")
-	if err != nil {
-		log.Printf("[ERROR] Failed to open SQLite storage: %e", err)
-	}
+	// a database that exists, then reopened read-only
+	path := filepath.Join(t.TempDir(), "ro.db")
+	rw, err := NewStorage(ctx, "file:"+path+"?mode=rwc")
+	require.NoError(t, err)
+	require.NoError(t, rw.Write(ctx, model.Data{Module: "testModule", Topic: "testTopic", Value: "testValue"}))
+	require.NoError(t, rw.DB.Close())
+
+	store, err := NewStorage(ctx, "file:"+path+"?mode=ro")
+	require.NoError(t, err)
 
 	err = store.Write(ctx, model.Data{Module: "testModule", Topic: "testTopic", Value: "testValue"})
 	assert.Error(t, err)
